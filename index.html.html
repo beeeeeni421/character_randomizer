@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>몽글몽글 캐릭터 뽑기</title>
+<style>
+:root{--ink:#51464a;--muted:#96888d;--pink:#f3c9d4;--pink2:#fff0f4;--line:#f0dfe4;--paper:#fffaf9;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#fff7f5,#fff0f5 55%,#f8f4ff);color:var(--ink);font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100vh;padding:28px 16px}
+main{max-width:720px;margin:0 auto}
+header{text-align:center;margin:12px 0 26px}
+.kicker{font-size:12px;letter-spacing:.18em;color:#c18e9d;font-weight:800}
+h1{font-size:clamp(27px,6vw,39px);margin:8px 0;color:#70565f}
+.subtitle{color:var(--muted);font-size:14px}
+.panel{background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:26px;padding:clamp(18px,4vw,30px);box-shadow:0 14px 40px #8e667012}
+.result{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{background:var(--paper);border:1px solid #f4e8eb;border-radius:17px;padding:15px;min-height:92px}
+.item.wide{grid-column:1/-1}
+.label{font-size:12px;color:#ad8c96;margin-bottom:7px}
+.value{font-size:17px;font-weight:750;line-height:1.45}
+.emoji{font-size:21px;margin-right:7px}
+.colorline{display:flex;align-items:center;gap:13px}
+.swatch{width:52px;height:52px;border-radius:15px;border:1px solid #00000012;flex:none}
+.hex{font-size:12px;color:var(--muted);margin-top:3px}
+button{border:0;border-radius:16px;padding:15px 18px;font-size:15px;font-weight:750;cursor:pointer;transition:transform .15s,filter .15s}
+button:hover{filter:brightness(.98);transform:translateY(-1px)}
+button:active{transform:translateY(1px)}
+.primary{width:100%;margin-top:18px;background:#e9aebe;color:#603f49;box-shadow:0 6px 15px #d58fa522}
+.secondary{background:#fff3f6;color:#966d7a;padding:10px 13px;font-size:13px}
+.actions{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-top:15px;color:var(--muted);font-size:12px}
+.history{margin-top:23px;border-top:1px solid var(--line);padding-top:18px}
+.history h2{font-size:14px;margin:0 0 10px;color:#8d707a}
+.history-list{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-size:12px;background:#fff5f7;border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:#856b74}
+footer{text-align:center;color:#b19ca3;font-size:11px;margin:20px 0 0}
+@media(max-width:430px){.result{grid-template-columns:1fr}.item.wide{grid-column:auto}.item{min-height:75px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="kicker">CHARACTER RANDOMIZER</div>
+  <h1>몽글몽글 캐릭터 뽑기 🎀</h1>
+  <div class="subtitle">동물 하나, 소품 하나, 성격 두 개, 그리고 대표 컬러 하나!</div>
+</header>
+<section class="panel">
+  <div class="result" aria-live="polite">
+    <div class="item"><div class="label">🐾 동물</div><div class="value" id="animal">토끼</div></div>
+    <div class="item"><div class="label">🎀 소품</div><div class="value" id="prop">리본</div></div>
+    <div class="item"><div class="label">💗 성격 ①</div><div class="value" id="trait1">소심하고 수줍은</div></div>
+    <div class="item"><div class="label">💗 성격 ②</div><div class="value" id="trait2">허세가 있고 잘난 척하는</div></div>
+    <div class="item wide"><div class="label">🎨 대표 컬러</div><div class="colorline"><div class="swatch" id="swatch"></div><div><div class="value" id="colorname">딸기우유</div><div class="hex" id="hex">#F4B8C5</div></div></div></div>
+  </div>
+  <button class="primary" id="draw">✦ 새로운 캐릭터 뽑기 ✦</button>
+  <div class="actions">
+    <button class="secondary" id="copy">결과 복사</button>
+    <button class="secondary" id="again">다시 뽑기</button>
+  </div>
+  <div class="meta"><span id="count">지금까지 0번 뽑았어요</span><span>성격은 중복 없이 뽑혀요</span></div>
+  <div class="history"><h2>최근 뽑은 캐릭터</h2><div class="history-list" id="history"><span class="chip">첫 캐릭터를 뽑아보세요!</span></div></div>
+</section>
+<footer>마음에 드는 조합을 발견하면 저장하거나 복사해 두세요 ♡</footer>
+</main>
+<script>
+const animals=["강아지","고양이","토끼","곰","햄스터","여우","다람쥐","펭귄","오리","병아리","판다","수달","고슴도치","사슴","개구리","고래","코끼리","돼지","원숭이","너구리"];
+const props=["리본","안경","모자","목도리","가방","꽃","하트","별","왕관","헤드폰","카메라","우산","책","머그컵","사탕","빵","딸기","잠옷","앞치마","손목시계"];
+const traits=["엉뚱하고 엉성한","소심하고 수줍은","활발하고 장난기 많은","느긋하고 나른한","새침하고 도도한","먹는 걸 좋아하는","호기심이 많은","겁이 많고 잘 놀라는","다정하고 친절한","욕심 많고 자기주장이 강한","덜렁대고 실수가 잦은","낭만적이고 감성적인","게으르지만 영리한","상상력이 풍부한","부끄러움이 많지만 은근히 고집 센","승부욕이 강하고 경쟁심 많은","완벽주의에 꼼꼼한","허세가 있고 잘난 척하는","잠이 많고 만사가 귀찮은","남을 잘 챙기고 오지랖 넓은"];
+const colors=[["딸기우유","#F4B8C5"],["체리레드","#D94B58"],["살구","#F4B183"],["레몬","#F5DE75"],["민트","#A8DCC5"],["하늘","#9BCBEA"],["라벤더","#C5B4E8"],["연보라","#E0C8E8"],["크림","#F2E5C8"],["초코","#8B604A"],["회색","#A8ADB5"],["네이비","#394B73"],["블랙","#333333"],["화이트","#FFFFFF"],["코랄","#F28C83"],["올리브","#A4A86B"]];
+let total=0, current=null, history=[];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function draw(){
+ const t1=pick(traits);let t2=pick(traits.filter(x=>x!==t1));
+ current={animal:pick(animals),prop:pick(props),t1,t2,color:pick(colors)};
+ document.getElementById("animal").textContent=current.animal;
+ document.getElementById("prop").textContent=current.prop;
+ document.getElementById("trait1").textContent=current.t1;
+ document.getElementById("trait2").textContent=current.t2;
+ document.getElementById("colorname").textContent=current.color[0];
+ document.getElementById("hex").textContent=current.color[1];
+ document.getElementById("swatch").style.background=current.color[1];
+ total++;document.getElementById("count").textContent=`지금까지 ${total}번 뽑았어요`;
+ history.unshift(`${current.animal} · ${current.prop} · ${current.t1} + ${current.t2}`);
+ history=history.slice(0,5);
+ document.getElementById("history").innerHTML=history.map(x=>`<span class="chip">${x}</span>`).join("");
+}
+function summary(){return `🐾 동물: ${current.animal}\n🎀 소품: ${current.prop}\n💗 성격 1: ${current.t1}\n💗 성격 2: ${current.t2}\n🎨 대표 컬러: ${current.color[0]} (${current.color[1]})`;}
+document.getElementById("draw").addEventListener("click",draw);
+document.getElementById("again").addEventListener("click",draw);
+document.getElementById("copy").addEventListener("click",async()=>{if(!current)return;try{await navigator.clipboard.writeText(summary());document.getElementById("copy").textContent="복사 완료 ✓";setTimeout(()=>document.getElementById("copy").textContent="결과 복사",1400)}catch(e){alert(summary())}});
+draw();
+</script>
+</body>
+</html>
